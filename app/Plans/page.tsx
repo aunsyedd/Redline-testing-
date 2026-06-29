@@ -104,7 +104,7 @@ export default function PricingPage() {
                   fontSize: 9,
                   letterSpacing: "0.2em",
                   textTransform: "uppercase",
-                  color: "#6b6b6b",
+                  color: "#c2c2c2",
                   fontWeight: 600,
                 }}
               >
@@ -218,7 +218,7 @@ export default function PricingPage() {
                       <div
                         style={{
                           fontSize: 10,
-                          color: "#6b6b6b",
+                          color: "#dfdfdf",
                           marginTop: 4,
                           fontWeight: 600,
                           letterSpacing: "0.18em",
@@ -233,7 +233,7 @@ export default function PricingPage() {
                     <div
                       style={{
                         fontSize: "clamp(11px, 1.5vw, 13px)",
-                        color: "#6b6b6b",
+                        color: "#dfdfdf",
                         lineHeight: 1.7,
                       }}
                     >
@@ -246,7 +246,7 @@ export default function PricingPage() {
                         style={{
                           fontSize: "clamp(14px, 2vw, 20px)",
                           fontWeight: 700,
-                          color: "#f0f0f0",
+                          color: "#dfdfdf",
                           letterSpacing: "-0.02em",
                         }}
                       >
@@ -256,7 +256,7 @@ export default function PricingPage() {
                       <div
                         style={{
                           fontSize: 10,
-                          color: "#6b6b6b",
+                          color: "#dfdfdf",
                           letterSpacing: "0.1em",
                           textTransform: "uppercase",
                           marginTop: 2,
@@ -435,7 +435,7 @@ export default function PricingPage() {
                           <div
                             style={{
                               fontSize: 9,
-                              color: "#333",
+                              color: "#dfdfdf",
                               marginTop: 3,
                               fontWeight: 600,
                               letterSpacing: "0.18em",
@@ -465,7 +465,7 @@ export default function PricingPage() {
                             style={{
                               fontSize: 15,
                               fontWeight: 700,
-                              color: "#f0f0f0",
+                              color: "#dfdfdf",
                               letterSpacing: "-0.02em",
                             }}
                           >
@@ -475,7 +475,7 @@ export default function PricingPage() {
                           <div
                             style={{
                               fontSize: 9,
-                              color: "#2e2e2e",
+                              color: "#dfdfdf",
                               letterSpacing: "0.1em",
                               textTransform: "uppercase",
                             }}
@@ -525,7 +525,7 @@ export default function PricingPage() {
                     <p
                       style={{
                         fontSize: 12,
-                        color: "#444",
+                        color: "#dfdfdf",
                         lineHeight: 1.7,
                         margin: 0,
                         paddingLeft: isRtl ? 0 : 25,
