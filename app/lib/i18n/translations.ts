@@ -47,6 +47,7 @@ export type Translations = {
     teamLine: string;
     btnShoots: string;
     btnPlans: string;
+    scroll: string;
   };
   pricing: {
     label: string;
@@ -72,6 +73,8 @@ export type Translations = {
   footer: {
     location: string;
     engineered: string;
+    explore: string;
+    follow: string;
   };
   shoots: {
     title: string;
@@ -100,6 +103,7 @@ export type Translations = {
   pkg2: {
     explore: string;
     choosePlan: string;
+    includes: string;
     packages: PackageItem[];
   };
   capabilities: {
@@ -254,9 +258,9 @@ const sharedServicesAr: ServiceItem[] = [
 export const translations: Record<Locale, Translations> = {
   en: {
     nav: {
-      shoots: "View Our Cinematic Shoots",
-      plans: "Explore The Plans",
-      pricingDeck: "Plan's Pricing Deck",
+      shoots: "Shoots",
+      plans: "Plans",
+      pricingDeck: "Packages",
       contact: "Contact",
       openMenu: "Open menu",
       closeMenu: "Close menu",
@@ -272,6 +276,7 @@ export const translations: Record<Locale, Translations> = {
       teamLine: "Founder-led, three people deep, built around senior production.",
       btnShoots: "View Cinematic Shoots",
       btnPlans: "Explore Plans",
+      scroll: "Scroll",
     },
     pricing: {
       label: "Production Plans",
@@ -304,6 +309,8 @@ export const translations: Record<Locale, Translations> = {
     footer: {
       location: "Jeddah, KSA",
       engineered: "Engineered and Developed by",
+      explore: "Explore",
+      follow: "Follow",
     },
     shoots: {
       title: "Cinematic ",
@@ -342,6 +349,7 @@ export const translations: Record<Locale, Translations> = {
     pkg2: {
       explore: "Explore",
       choosePlan: "Choose This Plan →",
+      includes: "What's included",
       packages: [
         {
           id: "01",
@@ -433,9 +441,9 @@ export const translations: Record<Locale, Translations> = {
   },
   ar: {
     nav: {
-      shoots: "شاهد تصويرنا السينمائي",
-      plans: "استكشف الباقات",
-      pricingDeck: "بطاقة أسعار الباقات",
+      shoots: "التصوير",
+      plans: "الخطط",
+      pricingDeck: "الباقات",
       contact: "تواصل معنا",
       openMenu: "فتح القائمة",
       closeMenu: "إغلاق القائمة",
@@ -451,6 +459,7 @@ export const translations: Record<Locale, Translations> = {
       teamLine: "بقيادة المؤسس، فريق من ثلاثة، مبني على إنتاج بمستوى كبار.",
       btnShoots: "شاهد التصوير السينمائي",
       btnPlans: "استكشف الباقات",
+      scroll: "مرّر",
     },
     pricing: {
       label: "خطط الإنتاج",
@@ -483,6 +492,8 @@ projects: [
     footer: {
       location: "جدة، المملكة",
       engineered: "هندسة وتطوير بواسطة",
+      explore: "استكشف",
+      follow: "تابعنا",
     },
     shoots: {
       title: "تصوير ",
@@ -521,6 +532,7 @@ projects: [
     pkg2: {
       explore: "استكشف",
       choosePlan: "اختر هذه الباقة ←",
+      includes: "ما تشمله الباقة",
       packages: [
         {
           id: "01",

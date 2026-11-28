@@ -2,316 +2,273 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import LogoImage from "@/images/whitelogo.png";
+import { usePathname } from "next/navigation";
 import { useLanguage } from "@/app/context/LanguageContext";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { tr, toggleLocale } = useLanguage();
+  const pathname = usePathname();
 
   const links = useMemo(
     () => [
       { label: tr.nav.shoots, href: "/shoots" },
       { label: tr.nav.plans, href: "/Plans" },
       { label: tr.nav.pricingDeck, href: "/Pkg2" },
-      { label: tr.nav.contact, href: "/contact" },
     ],
     [tr]
   );
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close menu on route change / resize to desktop
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth > 768) setMenuOpen(false);
+      if (window.innerWidth > 860) setMenuOpen(false);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // Prevent body scroll when menu is open
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [menuOpen]);
 
-  // 🚀 PRELOAD ALL ROUTES IN BACKGROUND
-  useEffect(() => {
-    links.forEach((link) => {
-      const prefetchLink = document.createElement("link");
-      prefetchLink.rel = "prefetch";
-      prefetchLink.href = link.href;
-      prefetchLink.as = "document";
-      document.head.appendChild(prefetchLink);
-    });
-  }, [links]);
+  const isActive = (href: string) => pathname === href;
 
   return (
     <>
-      <nav
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          padding: "0 clamp(16px, 4vw, 40px)",
-          height: "clamp(64px, 10vw, 90px)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          background:
-            scrolled || menuOpen
-              ? "rgba(10,10,10,0.97)"
-              : "transparent",
-          backdropFilter: scrolled || menuOpen ? "blur(12px)" : "none",
-          borderBottom:
-            scrolled || menuOpen ? "1px solid #2a2a2a" : "none",
-          transition: "all 0.3s ease",
-        }}
-      >
-        {/* LOGO */}
-        <Link
-          href="/"
-          prefetch={true}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            cursor: "pointer",
-            zIndex: 110,
-          }}
-          onClick={() => setMenuOpen(false)}
-        >
-          <img
-            src={LogoImage.src}
-            alt="logo"
-            style={{
-              height: "clamp(60px, 10vw, 120px)",
-              width: "auto",
-              display: "block",
-            }}
-          />
-        </Link>
-
-        {/* DESKTOP LINKS */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "clamp(10px, 2vw, 18px)",
-          }}
-          className="desktop-links"
-        >
-          <button
-            type="button"
-            onClick={toggleLocale}
-            aria-label={tr.nav.langToggle}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: "#aaa",
-              cursor: "pointer",
-              fontSize: "clamp(18px, 1.2vw, 11px)",
-              fontWeight: 600,
-              letterSpacing: "0.06em",
-              padding: "6px 10px",
-              transition: "color 0.2s, border-color 0.2s",
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.color = "#f0f0f0";
-              (e.currentTarget as HTMLElement).style.borderColor = "#666";
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.color = "#aaa";
-              (e.currentTarget as HTMLElement).style.borderColor = "#333";
-            }}
+      <header className={`nav ${scrolled || menuOpen ? "is-solid" : ""}`}>
+        <div className="nav-inner">
+          <Link
+            href="/"
+            className="nav-logo"
+            aria-label="REDLINE VFX — Home"
+            onClick={() => setMenuOpen(false)}
           >
-            {tr.nav.langToggle}
-          </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/logo-crop.png" alt="REDLINE VFX" />
+          </Link>
 
-          {links.map((link) => (
+          <nav className="nav-links" aria-label="Main">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`nav-link ${isActive(link.href) ? "active" : ""}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="nav-actions">
+            <button
+              type="button"
+              onClick={toggleLocale}
+              className="lang-btn"
+              aria-label={tr.nav.langToggle}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              {tr.nav.langToggle}
+            </button>
+
+            <Link href="/contact" className="btn btn-primary btn-sm nav-cta">
+              {tr.nav.contact}
+              <span className="arrow">→</span>
+            </Link>
+
+            <button
+              onClick={() => setMenuOpen((p) => !p)}
+              aria-label={menuOpen ? tr.nav.closeMenu : tr.nav.openMenu}
+              aria-expanded={menuOpen}
+              className={`burger ${menuOpen ? "open" : ""}`}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* MOBILE MENU */}
+      <div className={`mobile-menu ${menuOpen ? "open" : ""}`} aria-hidden={!menuOpen}>
+        <nav>
+          {[...links, { label: tr.nav.contact, href: "/contact" }].map((link, i) => (
             <Link
               key={link.href}
               href={link.href}
-              prefetch={true}
-              onMouseEnter={(e) => {
-                const linkEl = document.createElement("link");
-                linkEl.rel = "prefetch";
-                linkEl.href = link.href;
-                linkEl.as = "document";
-                document.head.appendChild(linkEl);
-                (e.currentTarget as HTMLElement).style.color = "#f0f0f0";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#aaa";
-              }}
-              style={{
-                background: "transparent",
-                border: "none",
-                color: "#aaa",
-                cursor: "pointer",
-                fontSize: "clamp(9px, 1.2vw, 11px)",
-                fontWeight: 500,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                transition: "color 0.2s",
-                textDecoration: "none",
-                whiteSpace: "nowrap",
-              }}
+              onClick={() => setMenuOpen(false)}
+              className={`m-link ${isActive(link.href) ? "active" : ""}`}
+              style={{ transitionDelay: menuOpen ? `${80 + i * 50}ms` : "0ms" }}
             >
+              <span className="m-num">0{i + 1}</span>
               {link.label}
             </Link>
           ))}
-        </div>
+        </nav>
 
-        {/* HAMBURGER BUTTON — mobile only */}
-        <button
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label={menuOpen ? tr.nav.closeMenu : tr.nav.openMenu}
-          className="hamburger-btn"
-          style={{
-            display: "none", // shown via media query below
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 5,
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            zIndex: 110,
-            padding: "8px",
-            width: 40,
-            height: 40,
-          }}
-        >
-          <span
-            style={{
-              display: "block",
-              width: 22,
-              height: 2,
-              background: "#fff",
-              transition: "all 0.3s ease",
-              transform: menuOpen ? "rotate(45deg) translate(5px, 5px)" : "none",
-            }}
-          />
-          <span
-            style={{
-              display: "block",
-              width: 22,
-              height: 2,
-              background: "#fff",
-              transition: "all 0.3s ease",
-              opacity: menuOpen ? 0 : 1,
-            }}
-          />
-          <span
-            style={{
-              display: "block",
-              width: 22,
-              height: 2,
-              background: "#fff",
-              transition: "all 0.3s ease",
-              transform: menuOpen
-                ? "rotate(-45deg) translate(5px, -5px)"
-                : "none",
-            }}
-          />
-        </button>
-      </nav>
-
-      {/* MOBILE FULL-SCREEN MENU */}
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 90,
-          background: "rgba(5,5,5,0.98)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 36,
-          opacity: menuOpen ? 1 : 0,
-          pointerEvents: menuOpen ? "auto" : "none",
-          transition: "opacity 0.35s ease",
-          backdropFilter: "blur(16px)",
-        }}
-      >
         <button
           type="button"
+          className="btn btn-ghost"
           onClick={() => {
             toggleLocale();
             setMenuOpen(false);
           }}
-          style={{
-            color: "#e53232",
-            fontSize: "clamp(12px, 3.5vw, 16px)",
-            fontWeight: 600,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            background: "none",
-            border: "none",
-            padding: "10px 20px",
-            cursor: "pointer",
-          }}
         >
           {tr.nav.langToggle}
         </button>
-
-        {links.map((link, i) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            prefetch={true}
-            onClick={() => setMenuOpen(false)}
-            style={{
-              color: "#ccc",
-              fontSize: "clamp(14px, 4vw, 20px)",
-              fontWeight: 500,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              textDecoration: "none",
-              transition: "color 0.2s, transform 0.2s",
-              transform: menuOpen ? "translateY(0)" : "translateY(20px)",
-              transitionDelay: menuOpen ? `${i * 60}ms` : "0ms",
-            }}
-            onMouseEnter={(e) =>
-              ((e.currentTarget as HTMLElement).style.color = "#ff4d4d")
-            }
-            onMouseLeave={(e) =>
-              ((e.currentTarget as HTMLElement).style.color = "#ccc")
-            }
-          >
-            {link.label}
-          </Link>
-        ))}
-
-        {/* Red accent line */}
-        <div
-          style={{
-            width: 40,
-            height: 2,
-            background: "#ff4d4d",
-            marginTop: 8,
-            boxShadow: "0 0 20px rgba(255,77,77,0.5)",
-          }}
-        />
       </div>
 
       <style>{`
-        @media (max-width: 768px) {
-          .desktop-links {
-            display: none !important;
-          }
-          .hamburger-btn {
-            display: flex !important;
-          }
+        .nav {
+          position: fixed;
+          top: 0;
+          inset-inline: 0;
+          z-index: 100;
+          padding: 14px var(--gutter);
+          transition: padding 0.4s var(--ease);
+        }
+        .nav-inner {
+          max-width: var(--container);
+          margin: 0 auto;
+          height: 60px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+          padding: 0 10px 0 20px;
+          border-radius: 999px;
+          border: 1px solid transparent;
+          transition: background 0.4s var(--ease), border-color 0.4s var(--ease),
+            box-shadow 0.4s var(--ease);
+        }
+        html[dir="rtl"] .nav-inner { padding: 0 20px 0 10px; }
+        .nav.is-solid .nav-inner {
+          background: rgba(12, 12, 14, 0.72);
+          border-color: var(--line);
+          backdrop-filter: blur(18px) saturate(160%);
+          -webkit-backdrop-filter: blur(18px) saturate(160%);
+          box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+        }
+        .nav-logo { display: flex; align-items: center; flex-shrink: 0; }
+        .nav-logo img { height: 34px; width: auto; }
+
+        .nav-links {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+        .nav-link {
+          position: relative;
+          padding: 8px 16px;
+          border-radius: 999px;
+          font-size: 14px;
+          font-weight: 500;
+          color: var(--text-2);
+          transition: color 0.25s, background 0.25s;
+          white-space: nowrap;
+        }
+        .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .nav-link.active { color: var(--text); background: rgba(255,255,255,0.07); }
+
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .lang-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          height: 42px;
+          padding: 0 14px;
+          border-radius: 999px;
+          background: transparent;
+          border: 1px solid var(--line);
+          color: var(--text-2);
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: color 0.25s, border-color 0.25s, background 0.25s;
+        }
+        .lang-btn:hover { color: var(--text); border-color: var(--line-strong); background: rgba(255,255,255,0.04); }
+
+        .burger {
+          display: none;
+          width: 42px;
+          height: 42px;
+          border-radius: 50%;
+          border: 1px solid var(--line-strong);
+          background: rgba(255,255,255,0.04);
+          cursor: pointer;
+          position: relative;
+        }
+        .burger span {
+          position: absolute;
+          left: 50%;
+          width: 16px;
+          height: 1.5px;
+          background: #fff;
+          border-radius: 2px;
+          transform: translateX(-50%);
+          transition: transform 0.35s var(--ease), top 0.35s var(--ease);
+        }
+        .burger span:nth-child(1) { top: 17px; }
+        .burger span:nth-child(2) { top: 23px; }
+        .burger.open span:nth-child(1) { top: 20px; transform: translateX(-50%) rotate(45deg); }
+        .burger.open span:nth-child(2) { top: 20px; transform: translateX(-50%) rotate(-45deg); }
+
+        .mobile-menu {
+          position: fixed;
+          inset: 0;
+          z-index: 90;
+          background: rgba(6, 6, 7, 0.96);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          padding: 120px var(--gutter) 40px;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.4s var(--ease);
+        }
+        .mobile-menu.open { opacity: 1; pointer-events: auto; }
+        .mobile-menu nav { display: flex; flex-direction: column; }
+        .m-link {
+          display: flex;
+          align-items: baseline;
+          gap: 16px;
+          padding: 18px 0;
+          border-bottom: 1px solid var(--line);
+          font-size: clamp(28px, 8vw, 40px);
+          font-weight: 600;
+          letter-spacing: -0.03em;
+          color: var(--text);
+          opacity: 0;
+          transform: translateY(16px);
+          transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), color 0.2s;
+        }
+        .mobile-menu.open .m-link { opacity: 1; transform: none; }
+        .m-link.active, .m-link:hover { color: var(--red); }
+        .m-num { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; font-weight: 500; }
+
+        @media (max-width: 860px) {
+          .nav-links, .lang-btn, .nav-cta { display: none !important; }
+          .burger { display: block; }
+          .nav { padding: 10px 14px; }
+          .nav-logo img { height: 30px; }
         }
       `}</style>
     </>

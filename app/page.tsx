@@ -1,31 +1,29 @@
+"use client";
+
 import Navbar from "./components/Navbar";
-
 import Hero from "./components/Hero";
+import Services, { Marquee } from "./components/Services";
 import Work from "./components/Work";
-import Pricing from "./components/Pricing"
+import Pricing from "./components/Pricing";
 import { FinalCTA, Footer } from "./components/Bottom";
-
+import { useLanguage } from "./context/LanguageContext";
 
 export default function Home() {
+  const { tr } = useLanguage();
+
   return (
-    <main style={{ background: "#0a0a0a", minHeight: "100vh" }}>
+    <main style={{ minHeight: "100vh" }}>
       <Navbar />
       <Hero />
-
-      <div
-        style={{
-          height: "1px",
-          background:
-            "linear-gradient(90deg, transparent, #1e1e1e, transparent)",
-        }}
-      />
-      
-<Work/>
-<Pricing/>
+      <Marquee items={tr.shoots.services.map((s) => s.title)} />
+      <Services />
+      <Work />
+      <div className="container">
+        <div className="divider" />
+      </div>
+      <Pricing />
       <FinalCTA />
       <Footer />
-
-           
     </main>
   );
 }

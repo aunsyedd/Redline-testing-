@@ -1,5 +1,32 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Inter_Tight, Instrument_Serif, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
+
+const sans = Inter_Tight({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-arabic",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  themeColor: "#060607",
+};
 
 import ClientWrapper from "./ClientWrapper";
 
@@ -100,19 +127,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${arabic.variable}`}>
       <head>
-        {/* Google Fonts */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
 
         {/* Performance */}
         <link
@@ -121,14 +137,15 @@ export default function RootLayout({
           as="image"
           type="image/png"
         />
-        <link
-          rel="preload"
-          href="/images/Highlightes.mp4"
-          as="video"
-          type="video/mp4"
+
+        {/* Intro loader: skip it for returning visitors before first paint,
+            otherwise hold entrance animations until the intro lifts */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var d=document.documentElement;if(sessionStorage.getItem("visited")){d.dataset.visited="1"}else{d.classList.add("is-loading")}}catch(e){}`,
+          }}
         />
 
-        <meta name="theme-color" content="#050505" />
         <meta name="application-name" content="REDLINE VFX" />
         <meta name="apple-mobile-web-app-title" content="REDLINE VFX" />
 
@@ -176,7 +193,7 @@ export default function RootLayout({
         {/* End Meta Pixel Code */}
       </head>
 
-      <body style={{ background: "#000" }}>
+      <body>
         <ClientWrapper>
           <div className="page-fade">{children}</div>
         </ClientWrapper>

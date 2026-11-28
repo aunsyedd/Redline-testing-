@@ -177,7 +177,7 @@ const countryOptions = [
 
 function ContactLoading() {
   const { tr } = useLanguage();
-  return <div style={{ color: "#fff", padding: 40 }}>{tr.contact.loading}</div>;
+  return <div className="container muted" style={{ padding: 40 }}>{tr.contact.loading}</div>;
 }
 
 /* ─── SUCCESS OVERLAY ─────────────────────────────────────── */
@@ -294,7 +294,7 @@ function SuccessOverlay({ onDismiss }: { onDismiss: () => void }) {
           className="success-frame"
           style={{
             position: "absolute",
-            width: 380, padding: "52px 40px",
+            width: "min(380px, calc(100vw - 32px))", padding: "52px 32px", borderRadius: 24,
             border: "1px solid rgba(229,50,50,0.15)",
             background: "rgba(229,50,50,0.04)",
             animation: "glitch-h 0.18s linear 0.3s 3",
@@ -307,7 +307,7 @@ function SuccessOverlay({ onDismiss }: { onDismiss: () => void }) {
           className="success-frame"
           style={{
             position: "relative",
-            width: 380, padding: "52px 40px",
+            width: "min(380px, calc(100vw - 32px))", padding: "52px 32px", borderRadius: 24,
             background: "#070707",
             border: "1px solid #1e1e1e",
             boxShadow: "0 0 0 1px rgba(229,50,50,0.08), 0 40px 120px rgba(0,0,0,0.9)",
@@ -420,6 +420,7 @@ function SuccessOverlay({ onDismiss }: { onDismiss: () => void }) {
               letterSpacing: "0.2em",
               textTransform: "uppercase",
               padding: "10px 28px",
+              borderRadius: 999,
               cursor: "pointer",
               transition: "border-color 0.2s, color 0.2s",
               animation: "dismiss-btn-in 0.4s ease 1.6s both",
@@ -518,91 +519,188 @@ function ContactForm() {
     <>
       {showSuccess && <SuccessOverlay onDismiss={() => setShowSuccess(false)} />}
 
-      {/* ── Global responsive styles ── */}
+      <section className="container contact-section">
+        {/* Left: info */}
+        <div className="contact-info fade-up">
+          <span className="pill eyebrow">{tr.contact.responseTime}</span>
+
+          <h1 className="h1 contact-title">
+            {tr.contact.headline}
+            <span className="serif accent">{tr.contact.headlineHighlight}</span>
+          </h1>
+
+          <p className="lead">{tr.contact.sub}</p>
+
+          <div className="contact-cards">
+            <a href="mailto:info@redlinevfx.com" className="card card-hover contact-card">
+              <span className="contact-icon" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M22 7l-10 6L2 7" /></svg>
+              </span>
+              <span>
+                <span className="contact-card-label">Email</span>
+                <span className="contact-card-value">info@redlinevfx.com</span>
+              </span>
+            </a>
+            <div className="card contact-card">
+              <span className="contact-icon" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+              </span>
+              <span>
+                <span className="contact-card-label">Studio</span>
+                <span className="contact-card-value">{tr.footer.location}</span>
+              </span>
+            </div>
+          </div>
+
+          <p className="muted" style={{ marginTop: 32, fontSize: 15, maxWidth: 440 }}>
+            {tr.contact.vision}
+          </p>
+        </div>
+
+        {/* Right: form */}
+        <div className="fade-up delay-1">
+          <form onSubmit={handleSubmit} className="card contact-form">
+            <div className="form-row">
+              <div className="field">
+                <label htmlFor="c-name">{tr.contact.name}</label>
+                <input id="c-name" type="text" name="name" value={form.name} onChange={handleChange} required className="input" autoComplete="name" />
+              </div>
+              <div className="field">
+                <label htmlFor="c-email">{tr.contact.email}</label>
+                <input id="c-email" type="email" name="email" value={form.email} onChange={handleChange} required className="input" autoComplete="email" />
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="c-phone">{tr.contact.phone}</label>
+              <div className="phone-row">
+                <select
+                  name="countryCode"
+                  value={form.countryCode}
+                  onChange={handleChange}
+                  required
+                  className="input country-select"
+                  aria-label={tr.contact.countryCode}
+                >
+                  <option value="">{tr.contact.countryCode}</option>
+                  {countryOptions.map((c, index) => (
+                    <option key={`${c.value}-${index}`} value={c.value}>
+                      {c.label} ({c.value})
+                    </option>
+                  ))}
+                </select>
+                <input id="c-phone" type="tel" name="phone" value={form.phone} onChange={handleChange} required className="input" autoComplete="tel-national" dir="ltr" />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="field">
+                <label htmlFor="c-plan">{tr.contact.selectPlan}</label>
+                <select id="c-plan" name="plan" value={form.plan} onChange={handleChange} className="input">
+                  <option value="">—</option>
+                  {tr.contact.planOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="c-mix">{tr.contact.mixMatch}</label>
+                <select id="c-mix" name="mixMatch" value={form.mixMatch} onChange={handleChange} className="input">
+                  <option value="">—</option>
+                  {tr.contact.mixMatchItems.map((item) => (
+                    <option key={item.name} value={`${item.name} - ${item.price}`}>
+                      {item.name} - {item.price}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="c-msg">{tr.contact.message.replace(/\.{3}$/, "")}</label>
+              <textarea id="c-msg" name="message" placeholder={tr.contact.message} value={form.message} onChange={handleChange} rows={6} required className="input" />
+            </div>
+
+            <button type="submit" className="btn btn-primary submit-btn" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <span className="btn-spinner" />
+                  <span>{(tr.contact as any).sending ?? "Sending..."}</span>
+                </>
+              ) : (
+                <>
+                  {tr.contact.send}
+                  <span className="arrow">→</span>
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+      </section>
+
       <style jsx global>{`
         .contact-section {
-          display: flex;
-          gap: 60px;
-          max-width: 1100px;
-          margin: 0 auto;
-          padding: 40px 20px 100px;
-          align-items: flex-start;
+          display: grid;
+          grid-template-columns: 1fr 1.1fr;
+          gap: clamp(40px, 6vw, 96px);
+          align-items: start;
+          padding-bottom: clamp(80px, 11vw, 140px);
         }
-        .contact-info {
-          flex: 1;
+        .contact-title {
+          margin: 24px 0 24px;
+          font-size: clamp(40px, 5.6vw, 80px);
         }
-        .contact-form-wrapper {
-          flex: 1;
+        .contact-cards {
+          margin-top: 40px;
+          display: grid;
+          gap: 12px;
+          max-width: 440px;
         }
-        .contact-form {
-          display: flex;
-          flex-direction: column;
-          gap: 18px;
-          background: #0b0b0b;
-          padding: 30px;
-          border: 1px solid #1a1a1a;
-          border-radius: 6px;
-        }
-        .contact-input {
-          background: #0f0f0f;
-          border: 1px solid #1f1f1f;
-          padding: 14px 16px;
-          color: #fff;
-          font-size: 14px;
-          outline: none;
-          width: 100%;
-          box-sizing: border-box;
-        }
-        .phone-row {
-          display: flex;
-          gap: 10px;
-        }
-        .country-select {
-          background: #0f0f0f;
-          border: 1px solid #1f1f1f;
-          padding: 14px 16px;
-          color: #fff;
-          font-size: 14px;
-          outline: none;
-          width: 42%;
-          box-sizing: border-box;
-          flex-shrink: 0;
-        }
-        .phone-input {
-          background: #0f0f0f;
-          border: 1px solid #1f1f1f;
-          padding: 14px 16px;
-          color: #fff;
-          font-size: 14px;
-          outline: none;
-          flex: 1;
-          min-width: 0;
-          box-sizing: border-box;
-        }
-        .submit-btn {
-          background: #e53232;
-          color: #fff;
-          border: none;
-          padding: 14px;
-          font-size: 14px;
-          font-weight: 600;
-          cursor: pointer;
-          width: 100%;
+        .contact-card {
           display: flex;
           align-items: center;
-          justify-content: center;
+          gap: 16px;
+          padding: 18px 20px;
+          border-radius: 16px;
+        }
+        .contact-icon {
+          width: 42px;
+          height: 42px;
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          border-radius: 12px;
+          color: var(--red-hover);
+          background: var(--red-soft);
+        }
+        .contact-card-label {
+          display: block;
+          font-size: 12px;
+          color: var(--muted);
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        .contact-card-value { display: block; font-size: 16px; font-weight: 500; }
+        .contact-form {
+          display: grid;
+          gap: 20px;
+          padding: clamp(24px, 4vw, 40px);
+          border-radius: 28px;
+          background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012));
+        }
+        .form-row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+        }
+        .phone-row {
+          display: grid;
+          grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
           gap: 10px;
         }
-        .submit-btn:hover:not(:disabled) {
-          background: #ff3c3c;
-        }
-        .submit-btn:disabled {
-          opacity: 0.75;
-          cursor: not-allowed;
-        }
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
+        .submit-btn { width: 100%; margin-top: 4px; }
         .btn-spinner {
           width: 16px;
           height: 16px;
@@ -612,165 +710,13 @@ function ContactForm() {
           animation: spin 0.7s linear infinite;
           flex-shrink: 0;
         }
-
-        @media (max-width: 768px) {
-          .contact-section {
-            flex-direction: column !important;
-            gap: 30px !important;
-            padding: 20px 16px 80px !important;
-          }
-          .contact-info,
-          .contact-form-wrapper {
-            width: 100% !important;
-          }
-          .contact-form {
-            padding: 20px !important;
-          }
-
-          /* Stack country code + phone vertically */
-          .phone-row {
-            flex-direction: column !important;
-            gap: 12px !important;
-          }
-          .country-select {
-            width: 100% !important;
-          }
-          .phone-input {
-            width: 100% !important;
-            flex: none !important;
-          }
+        @media (max-width: 900px) {
+          .contact-section { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 560px) {
+          .form-row, .phone-row { grid-template-columns: 1fr; }
         }
       `}</style>
-
-      <section className="contact-section">
-        {/* Left: info */}
-        <div className="contact-info">
-          <h2 style={{ fontSize: 34, fontWeight: 700, marginBottom: 20 }}>
-            {tr.contact.headline}
-            <span style={{ color: "#e53232" }}>{tr.contact.headlineHighlight}</span>
-          </h2>
-
-          <p style={{ fontSize: 15, lineHeight: 1.8, color: "#fff" }}>
-            {tr.contact.sub}
-          </p>
-
-          <div style={{ marginTop: 40, color: "#777", fontSize: 14, lineHeight: 2 }}>
-            <div>info@redlinevfx.com</div>
-            <div>Jeddah, Saudi Arabia</div>
-            <div>{tr.contact.responseTime}</div>
-          </div>
-
-          <div style={{ marginTop: 40, color: "#aaa", fontSize: 13 }}>
-            {tr.contact.vision}
-          </div>
-        </div>
-
-        {/* Right: form */}
-        <div className="contact-form-wrapper">
-          <form onSubmit={handleSubmit} className="contact-form">
-
-            <input
-              type="text"
-              name="name"
-              placeholder={tr.contact.name}
-              value={form.name}
-              onChange={handleChange}
-              required
-              className="contact-input"
-            />
-
-            <input
-              type="email"
-              name="email"
-              placeholder={tr.contact.email}
-              value={form.email}
-              onChange={handleChange}
-              required
-              className="contact-input"
-            />
-
-            {/* Phone row — stacks on mobile */}
-            <div className="phone-row">
-              <select
-                name="countryCode"
-                value={form.countryCode}
-                onChange={handleChange}
-                required
-                className="country-select"
-              >
-                <option value="">{tr.contact.countryCode}</option>
-                {countryOptions.map((c, index) => (
-                  <option key={`${c.value}-${index}`} value={c.value}>
-                    {c.label} ({c.value})
-                  </option>
-                ))}
-              </select>
-
-              <input
-                type="tel"
-                name="phone"
-                placeholder={tr.contact.phone}
-                value={form.phone}
-                onChange={handleChange}
-                required
-                className="phone-input"
-              />
-            </div>
-
-            <select
-              name="plan"
-              value={form.plan}
-              onChange={handleChange}
-              className="contact-input"
-            >
-              <option value="">{tr.contact.selectPlan}</option>
-              {tr.contact.planOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-
-            <select
-              name="mixMatch"
-              value={form.mixMatch}
-              onChange={handleChange}
-              className="contact-input"
-            >
-              <option value="">{tr.contact.mixMatch}</option>
-              {tr.contact.mixMatchItems.map((item) => (
-                <option key={item.name} value={`${item.name} - ${item.price}`}>
-                  {item.name} - {item.price}
-                </option>
-              ))}
-            </select>
-
-            <textarea
-              name="message"
-              placeholder={tr.contact.message}
-              value={form.message}
-              onChange={handleChange}
-              rows={6}
-              required
-              className="contact-input"
-              style={{ resize: "none" }}
-            />
-
-            {/* ── Submit button with loader ── */}
-            <button type="submit" className="submit-btn" disabled={isLoading}>
-              {isLoading ? (
-                <>
-                  <span className="btn-spinner" />
-                  <span>{(tr.contact as any).sending ?? "Sending..."}</span>
-                </>
-              ) : (
-                tr.contact.send
-              )}
-            </button>
-
-          </form>
-        </div>
-      </section>
     </>
   );
 }
@@ -779,14 +725,20 @@ export default function ContactPage() {
   return (
     <>
       <Navbar />
-      <main
-        style={{
-          minHeight: "100vh",
-          background: "#050505",
-          color: "#fff",
-          paddingTop: "120px",
-        }}
-      >
+      <main className="page-top" style={{ minHeight: "100vh", position: "relative", overflow: "hidden" }}>
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            top: "-20%",
+            left: "50%",
+            width: "min(1100px, 120%)",
+            aspectRatio: "2 / 1",
+            transform: "translateX(-50%)",
+            background: "radial-gradient(ellipse at center, rgba(229,50,45,0.14), transparent 60%)",
+            pointerEvents: "none",
+          }}
+        />
         <Suspense fallback={<ContactLoading />}>
           <ContactForm />
         </Suspense>
@@ -795,22 +747,3 @@ export default function ContactPage() {
     </>
   );
 }
-
-const inputStyle = {
-  background: "#0f0f0f",
-  border: "1px solid #1f1f1f",
-  padding: "14px 16px",
-  color: "#fff",
-  fontSize: 14,
-  outline: "none",
-};
-
-const buttonStyle = {
-  background: "#e53232",
-  color: "#fff",
-  border: "none",
-  padding: "14px",
-  fontSize: 14,
-  fontWeight: 600,
-  cursor: "pointer",
-};

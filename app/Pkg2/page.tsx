@@ -2,92 +2,28 @@
 
 import Navbar from "@/app/components/Navbar";
 import { Footer } from "@/app/components/Bottom";
+import PageHeader from "@/app/components/PageHeader";
+import Reveal from "@/app/components/Reveal";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import type { PackageItem } from "@/app/lib/i18n/translations";
 
 /* ─────────────────────────────────────────
-   SCROLL ARROW
-───────────────────────────────────────── */
-function ScrollArrow({ nextId, label }: { nextId: string; label: string }) {
-  const scrollToNext = () => {
-    const el = document.getElementById(nextId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  return (
-    <div
-      onClick={scrollToNext}
-      style={{
-        position: "absolute",
-        bottom: 30,
-        left: "50%",
-        transform: "translateX(-50%)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        cursor: "pointer",
-        zIndex: 10,
-      }}
-    >
-      <span
-        style={{
-          fontSize: 11,
-          letterSpacing: 2,
-          color: "#999",
-          textTransform: "uppercase",
-          marginBottom: 8,
-        }}
-      >
-        {label}
-      </span>
-
-      <div
-        style={{
-          color: "#e53232",
-          fontSize: 15,
-          animation: "floatArrow 1.8s infinite",
-        }}
-      >
-        ↓
-      </div>
-
-      <style jsx>{`
-        @keyframes floatArrow {
-          0% {
-            transform: translateY(0);
-            opacity: 0.5;
-          }
-          50% {
-            transform: translateY(12px);
-            opacity: 1;
-          }
-          100% {
-            transform: translateY(0);
-            opacity: 0.5;
-          }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────
-   SINGLE PACKAGE SECTION
+   SINGLE PACKAGE
 ───────────────────────────────────────── */
 function PackageSection({
   pkg,
-  nextId,
+  featured,
   chooseLabel,
-  exploreLabel,
+  includesLabel,
+  popularLabel,
 }: {
   pkg: PackageItem;
-  nextId?: string;
+  featured: boolean;
   chooseLabel: string;
-  exploreLabel: string;
+  includesLabel: string;
+  popularLabel: string;
 }) {
   const router = useRouter();
 
@@ -96,159 +32,48 @@ function PackageSection({
   };
 
   return (
-    <section
-      id={pkg.id} // ✅ plain id: "01", "02", "03", "04", "05"
-      style={{
-        minHeight: "100vh",
-        background: "#050505",
-        color: "#fff",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "clamp(30px, 5vw, 80px)",
-        gap: "40px",
-        fontFamily: "sans-serif",
-        flexWrap: "wrap",
-        borderBottom: "1px solid #111",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      {/* Glow line */}
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: "1px",
-          background:
-            "linear-gradient(90deg, transparent, #e53232 40%, transparent)",
-          opacity: 0.4,
-        }}
-      />
-
-      {/* LEFT */}
-      <div
-        style={{
-          flex: "1 1 300px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-start",
-          paddingLeft: "clamp(10px, 4vw, 80px)",
-        }}
-      >
-        <div
-          style={{
-            fontSize: "clamp(120px, 18vw, 220px)",
-            fontWeight: 800,
-            color: "#e53232",
-            lineHeight: 1,
-            userSelect: "none",
-          }}
-        >
-          {pkg.id}
-        </div>
-      </div>
-
-      {/* RIGHT */}
-      <div
-        style={{
-          flex: "1 1 400px",
-          maxWidth: "600px",
-          textAlign: "left",
-        }}
-      >
-        <div
-          style={{
-            fontSize: 12,
-            letterSpacing: 2,
-            color: "#888",
-            marginBottom: 10,
-            textTransform: "uppercase",
-          }}
-        >
-          {pkg.label}
-        </div>
-
-        <h2
-          style={{
-            fontSize: "clamp(42px, 6vw, 64px)",
-            fontWeight: 800,
-            marginBottom: 20,
-            lineHeight: 1,
-          }}
-        >
-          {pkg.title}
-        </h2>
-
-        <div style={{ marginBottom: 20 }}>
-          <span style={{ fontSize: 28, fontWeight: 700 }}>{pkg.price}</span>
-          <span style={{ fontSize: 14, color: "#888", marginLeft: 8 }}>
-            {pkg.period}
+    <Reveal as="article" className="pkg-wrap">
+      <section id={pkg.id} className={`card pkg ${featured ? "featured" : ""}`}>
+        <div className="pkg-left">
+          <span className="pkg-num" aria-hidden>
+            {pkg.id}
           </span>
+          <div>
+            <div className="pkg-label">
+              {pkg.label}
+              {featured && <span className="pkg-badge">{popularLabel}</span>}
+            </div>
+            <h2 className="pkg-title">{pkg.title}</h2>
+            <div className="pkg-price">
+              <strong>{pkg.price}</strong>
+              <span>{pkg.period}</span>
+            </div>
+          </div>
         </div>
 
-        <p
-          style={{
-            fontSize: 14,
-            color: "#aaa",
-            lineHeight: 1.6,
-            marginBottom: 0,
-          }}
-        >
-          {pkg.description}
-        </p>
+        <div className="pkg-right">
+          <p className="lead" style={{ fontSize: 16 }}>
+            {pkg.description}
+          </p>
 
-        <div style={{ fontSize: 13, color: "#ccc", lineHeight: 1.8 }}>
-          {pkg.items.map((item: string, i: number) => (
-            <div key={i}>— {item}</div>
-          ))}
+          <div className="pkg-inc">{includesLabel}</div>
+          <ul className="check-list">
+            {pkg.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+
+          <button
+            type="button"
+            onClick={handleSelect}
+            className={`btn ${featured ? "btn-primary" : "btn-light"}`}
+            style={{ marginTop: 32, width: "fit-content" }}
+          >
+            {chooseLabel}
+          </button>
         </div>
-
-        <button
-          onClick={handleSelect}
-          style={{
-            marginTop: 30,
-            background: "#bb2929",
-            color: "#fff",
-            border: "none",
-            padding: "14px 26px",
-            fontSize: 14,
-            fontWeight: 700,
-            cursor: "pointer",
-            transition: "all 0.3s ease",
-            animation: "pulse 2s infinite",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "scale(1.05)";
-            e.currentTarget.style.background = "#ff3c3c";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "scale(1)";
-            e.currentTarget.style.background = "#bb2929";
-          }}
-        >
-          {chooseLabel}
-        </button>
-      </div>
-
-      {nextId && <ScrollArrow nextId={nextId} label={exploreLabel} />}
-
-      <style jsx>{`
-        @keyframes pulse {
-          0% {
-            box-shadow: 0 0 0 0 rgba(229, 50, 50, 0.6);
-          }
-          70% {
-            box-shadow: 0 0 0 15px rgba(229, 50, 50, 0);
-          }
-          100% {
-            box-shadow: 0 0 0 0 rgba(229, 50, 50, 0);
-          }
-        }
-      `}</style>
-    </section>
+      </section>
+    </Reveal>
   );
 }
 
@@ -258,41 +83,171 @@ function PackageSection({
 export default function PlansPage() {
   const { tr } = useLanguage();
   const packages = tr.pkg2.packages;
+  const featuredIds = new Set(
+    tr.plansPage.items.filter((p) => p.featured).map((p) => p.id)
+  );
 
-useEffect(() => {
-  const targetId = sessionStorage.getItem("scrollToPlan");
-  if (targetId) {
-    sessionStorage.removeItem("scrollToPlan");
-    setTimeout(() => {
+  useEffect(() => {
+    const targetId = sessionStorage.getItem("scrollToPlan");
+    if (!targetId) return;
+    // Wait until Next.js has finished its own post-navigation scroll reset,
+    // then glide to the requested package (retry once if it got cancelled).
+    const go = () =>
+      document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const t1 = setTimeout(() => {
+      sessionStorage.removeItem("scrollToPlan");
+      go();
+    }, 350);
+    const t2 = setTimeout(() => {
       const el = document.getElementById(targetId);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
-    }, 150);
-  }
-}, []);
+      if (el && Math.abs(el.getBoundingClientRect().top) > 200 && window.scrollY < 50) go();
+    }, 1200);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, []);
 
   return (
     <>
       <Navbar />
 
-      <main style={{ minHeight: "100vh", background: "#050505" }}>
-        {packages.map((pkg, index) => (
-          <PackageSection
-            key={pkg.id}
-            pkg={pkg}
-            chooseLabel={tr.pkg2.choosePlan}
-            exploreLabel={tr.pkg2.explore}
-            nextId={
-              index < packages.length - 1
-                ? packages[index + 1].id
-                : undefined
-            }
-          />
-        ))}
+      <main style={{ minHeight: "100vh" }}>
+        <PageHeader
+          eyebrow={tr.nav.pricingDeck}
+          title={tr.plansPage.title}
+          highlight={tr.plansPage.titleSub}
+          sub={tr.plansPage.vatNote}
+          aside={
+            <nav className="pkg-jump" aria-label={tr.nav.pricingDeck}>
+              {packages.map((p) => (
+                <a key={p.id} href={`#${p.id}`}>
+                  {p.id} · {p.title}
+                </a>
+              ))}
+            </nav>
+          }
+        />
+
+        <div className="container pkg-list">
+          {packages.map((pkg) => (
+            <PackageSection
+              key={pkg.id}
+              pkg={pkg}
+              featured={featuredIds.has(pkg.id)}
+              chooseLabel={tr.pkg2.choosePlan}
+              includesLabel={tr.pkg2.includes}
+              popularLabel={tr.plansPage.popular}
+            />
+          ))}
+        </div>
       </main>
 
       <Footer />
+
+      <style>{`
+        .pkg-jump { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pkg-jump a {
+          font-size: 13px;
+          font-weight: 500;
+          padding: 8px 14px;
+          border-radius: 999px;
+          border: 1px solid var(--line);
+          color: var(--text-2);
+          transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+        .pkg-jump a:hover { color: var(--text); border-color: var(--line-strong); background: rgba(255,255,255,0.04); }
+
+        .pkg-list {
+          display: grid;
+          gap: 20px;
+          padding-bottom: clamp(80px, 11vw, 140px);
+        }
+        .pkg {
+          scroll-margin-top: calc(var(--nav-h) + 56px);
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: clamp(32px, 6vw, 96px);
+          padding: clamp(28px, 5vw, 64px);
+          border-radius: 28px;
+          overflow: hidden;
+        }
+        .pkg.featured {
+          border-color: rgba(229, 50, 45, 0.45);
+          background:
+            radial-gradient(ellipse at 0% 0%, rgba(229,50,45,0.16), transparent 55%),
+            linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+        }
+        .pkg-left {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 40px;
+        }
+        .pkg-num {
+          font-size: clamp(96px, 14vw, 200px);
+          font-weight: 600;
+          line-height: 0.8;
+          letter-spacing: -0.06em;
+          color: transparent;
+          -webkit-text-stroke: 1px rgba(255, 255, 255, 0.18);
+        }
+        .pkg.featured .pkg-num { -webkit-text-stroke-color: rgba(229, 50, 45, 0.7); }
+        .pkg-label {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 10px;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+        html[lang="ar"] .pkg-label { letter-spacing: 0; font-size: 13px; }
+        .pkg-badge {
+          font-size: 11px;
+          letter-spacing: 0.04em;
+          color: #fff;
+          background: var(--red);
+          padding: 3px 10px;
+          border-radius: 999px;
+          text-transform: none;
+        }
+        .pkg-title {
+          margin-top: 12px;
+          font-size: clamp(36px, 5vw, 64px);
+          font-weight: 600;
+          letter-spacing: -0.04em;
+          line-height: 1;
+        }
+        .pkg-price {
+          margin-top: 20px;
+          display: flex;
+          align-items: baseline;
+          flex-wrap: wrap;
+          gap: 6px 12px;
+        }
+        .pkg-price strong { font-size: clamp(26px, 2.6vw, 34px); font-weight: 600; letter-spacing: -0.03em; }
+        .pkg-price span { color: var(--muted); font-size: 15px; }
+        .pkg-right { align-self: center; }
+        .pkg-inc {
+          margin: 32px 0 16px;
+          padding-top: 24px;
+          border-top: 1px solid var(--line);
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+        html[lang="ar"] .pkg-inc { letter-spacing: 0; font-size: 13px; }
+        @media (max-width: 860px) {
+          .pkg { grid-template-columns: 1fr; }
+          .pkg-left { flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; }
+          .pkg-num { font-size: 72px; }
+        }
+      `}</style>
     </>
   );
 }
