@@ -26,6 +26,9 @@ const arabic = IBM_Plex_Sans_Arabic({
 
 export const viewport: Viewport = {
   themeColor: "#060607",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 import ClientWrapper from "./ClientWrapper";

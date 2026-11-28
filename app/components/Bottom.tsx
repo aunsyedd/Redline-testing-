@@ -19,7 +19,7 @@ export function CaseStudy() {
             padding: "clamp(28px, 5vw, 56px)",
             display: "grid",
             gap: 32,
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
             alignItems: "center",
           }}
         >

@@ -36,10 +36,22 @@
   --font-ar-stack: var(--font-arabic), "Segoe UI", Tahoma, sans-serif;
 }
 
+@media (min-width: 1680px) {
+  :root { --container: 1400px; }
+}
+@media (min-width: 2200px) {
+  :root { --container: 1560px; }
+  html { font-size: 112.5%; }
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+h1, h2, h3, h4, p, li {
+  overflow-wrap: break-word;
 }
 
 html {
@@ -140,7 +152,7 @@ body::before {
 }
 
 .page-top {
-  padding-top: calc(var(--nav-h) + clamp(48px, 8vw, 96px));
+  padding-top: calc(var(--nav-h) + clamp(32px, 8vw, 96px));
 }
 
 .divider {
@@ -267,6 +279,11 @@ html[lang="ar"] .font-display {
   max-width: 440px;
 }
 
+@media (max-width: 640px) {
+  .section-head { margin-bottom: 36px; }
+  .section-head > .btn { width: 100%; }
+}
+
 /* ─────────────────────────────────────────────
    BUTTONS
 ───────────────────────────────────────────── */
@@ -292,6 +309,18 @@ html[lang="ar"] .font-display {
 
 .btn:active {
   transform: scale(0.98);
+}
+
+@media (max-width: 420px) {
+  .btn {
+    max-width: 100%;
+    height: auto;
+    min-height: var(--btn-h);
+    padding-block: 12px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
 }
 
 .btn-sm {

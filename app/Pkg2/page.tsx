@@ -160,13 +160,14 @@ export default function PlansPage() {
 
         .pkg-list {
           display: grid;
+          grid-template-columns: minmax(0, 1fr);
           gap: 20px;
           padding-bottom: clamp(80px, 11vw, 140px);
         }
         .pkg {
           scroll-margin-top: calc(var(--nav-h) + 56px);
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
           gap: clamp(32px, 6vw, 96px);
           padding: clamp(28px, 5vw, 64px);
           border-radius: 28px;
@@ -242,10 +243,21 @@ export default function PlansPage() {
           color: var(--muted);
         }
         html[lang="ar"] .pkg-inc { letter-spacing: 0; font-size: 13px; }
+        .pkg-title { overflow-wrap: anywhere; }
         @media (max-width: 860px) {
-          .pkg { grid-template-columns: 1fr; }
-          .pkg-left { flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; }
+          .pkg { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+          .pkg-left { flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; gap: 16px; }
+          .pkg-left > div { min-width: 0; }
           .pkg-num { font-size: 72px; }
+          .pkg-inc { margin-top: 24px; }
+        }
+        @media (max-width: 480px) {
+          .pkg { padding: 24px 20px; border-radius: 22px; }
+          .pkg-left { flex-direction: column-reverse; }
+          .pkg-num { font-size: 56px; }
+          .pkg .btn { width: 100% !important; }
+          .pkg-jump { gap: 6px; }
+          .pkg-jump a { font-size: 12px; padding: 7px 12px; }
         }
       `}</style>
     </>
